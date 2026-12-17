@@ -1,0 +1,18 @@
+{
+  "$comment": "Pré-aprova só os comandos locais e seguros do próprio kit (scripts/kit.py e checagens de leitura do Docker), para o Claude rodar verificar, preparar, testar e buscar sem pedir permissão a cada passo. De propósito NÃO inclui instalar Docker, Python ou Git, sudo ou administrador: isso continua pedindo o seu 'sim' (regra 2 do CLAUDE.md).",
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/kit.py:*)",
+      "Bash(python3 -I scripts/kit.py:*)",
+      "Bash(python scripts/kit.py:*)",
+      "Bash(py scripts/kit.py:*)",
+      "Bash(py scripts\\kit.py:*)",
+      "Bash(py -I scripts\\kit.py:*)",
+      "Bash(docker --version)",
+      "Bash(docker info)",
+      "Bash(docker ps:*)",
+      "Bash(docker image inspect:*)"
+    ],
+    "deny": []
+  }
+}
