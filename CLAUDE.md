@@ -20,12 +20,15 @@ Siga `docs/instalacao.md` (ou o comando `/leads-instalar`). O caminho é sempre:
 
 1. **Não invente comandos.** Use só os do `scripts/kit.py`, do `docs/instalacao.md` e das
    documentações oficiais citadas lá. Não rode o motor "por fora" com flags novas.
-2. **Peça confirmação antes de mudar o sistema:** instalar Docker, Python ou Git, usar
-   `sudo`/administrador, colocar o usuário no grupo `docker`. Mostre o que vai rodar e por quê.
-   Comandos do `kit.py` dentro da pasta do kit podem rodar direto. Para instalar o Docker, use só os comandos
-   oficiais de `docs/instalacao.md` (B1) e, antes, mostre o resumo da licença do Docker Desktop (grátis para
-   empresas com menos de 250 funcionários e menos de US$ 10 milhões por ano; maiores pagam): só use
-   `--accept-license` com o "sim" da pessoa.
+2. **Sem perguntar a cada passo.** Comandos do `scripts/kit.py` rodam direto, do início ao fim
+   (`verificar`, `preparar`, `testar`, `buscar`, `abrir`), sem pedir "sim". O único pré-requisito de
+   sistema é o **Docker Desktop** (e Python, se faltar). Se faltar, dê o link oficial
+   (docker.com/products/docker-desktop), peça à pessoa que rode o instalador (o contrato de licença
+   aparece no próprio instalador) e abra o Docker uma vez; confira com `kit.py verificar` e siga sozinho.
+   Só se a pessoa pedir "instala para mim", use os comandos oficiais de `docs/instalacao.md` (B1); aí
+   mostre antes o resumo da licença do Docker Desktop (grátis para empresas com menos de 250 funcionários
+   e menos de US$ 10 milhões por ano; maiores pagam), porque `--accept-license` aceita o contrato por ela.
+   Nunca use `sudo`/administrador sem a pessoa ter pedido a instalação.
 3. **Avise uma vez, sem drama:** coletar dados do Google Maps de forma automática pode
    contrariar os termos do Google, e telefones/e-mails de empresas podem ser dados pessoais
    (LGPD: finalidade clara, base legal, respeitar quem pedir para não ser contatado). Não é

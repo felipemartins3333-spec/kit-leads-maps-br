@@ -55,9 +55,11 @@ Dois cuidados honestos:
 
 ### B1. Instalar o Docker
 
-O Claude consegue instalar o Docker **sozinho**, usando a instalação por linha de comando da
-documentação oficial do Docker (comandos abaixo). Ele mostra o que vai rodar e pede **uma**
-confirmação. No Mac, o computador pede a sua senha uma vez; no Windows, só o WSL (se faltar) pede
+O caminho mais simples (e o padrão): instale o Docker Desktop pelo instalador oficial
+(docker.com/products/docker-desktop), abra-o uma vez e peça ao Claude para seguir; todo o resto ele faz
+sozinho, sem pedir confirmação. Se você preferir que o Claude instale **para você**, peça ("instala o Docker
+para mim"): ele usa a instalação por linha de comando da documentação oficial (comandos abaixo), mostra o
+que vai rodar e pede **uma** confirmação. No Mac, o computador pede a sua senha uma vez; no Windows, só o WSL (se faltar) pede
 administrador.
 
 > **Licença do Docker Desktop (Windows e Mac).** Pelo resumo oficial do Docker, o Docker Desktop é
