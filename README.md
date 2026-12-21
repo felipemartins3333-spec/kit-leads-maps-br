@@ -1,8 +1,6 @@
-# kit-leads-maps-br (rascunho)
+# Kit de Leads Google Maps (kit-leads-maps-br)
 
 [![testes](https://github.com/felipemartins3333-spec/kit-leads-maps-br/actions/workflows/testes.yml/badge.svg)](https://github.com/felipemartins3333-spec/kit-leads-maps-br/actions/workflows/testes.yml)
-
-> Em construção. O nome do repositório é provisório.
 
 Kit em português do Brasil que transforma **"segmento + cidade"** em uma lista de empresas
 para prospecção comercial, usando o Google Maps como fonte.
@@ -81,8 +79,8 @@ segmento + cidade  ->  motor de coleta (Docker)  ->  CSV  ->  camada Brasil  -> 
 | 1 | Motor rodando e validado | **feita**: teste real em 19/11/2026 (Claude Desktop + prompt oficial, num Codespace): 60 empresas em 139 s sem e-mail; 56 em 328 s com e-mail; 100% com telefone, ~70% com site, 21% com e-mail. Detalhes em `NOTES.md` |
 | 2a | Camada Brasil que não depende de dados reais (tratamento do CSV, relatório HTML, planejador de consultas) | feita, testada só com dados fictícios |
 | 2b | Pontuação de lead, CNPJ (experimental), guardrails de LGPD | pendente: depende das taxas reais de preenchimento |
-| 3a | Instalação: `scripts/kit.py` (Windows/Mac/Linux/Codespace), Codespace pronto, prompt de instalação, comando `/leads-instalar` | feita; **não testada em Windows, Mac nem Codespace real** |
-| 3b | Comando `/leads-buscar`, skill `leads-maps-br`, testes automáticos em Linux/Windows/Mac (GitHub Actions) e formulário "Relatar problema" | feita; coleta real ainda não validada |
+| 3a | Instalação: `scripts/kit.py` (Windows/Mac/Linux/Codespace), Codespace pronto, prompt de instalação, comando `/leads-instalar` | feita; ainda **não testada por uma pessoa não técnica em Windows ou Mac** (os testes automáticos rodam nos três sistemas) |
+| 3b | Comando `/leads-buscar`, skill `leads-maps-br`, testes automáticos em Linux/Windows/Mac (GitHub Actions) e formulário "Relatar problema" | feita; comandos testados automaticamente |
 | 3c | Redes sociais (Instagram/Facebook/LinkedIn), apagar busca e opções avançadas do motor (tempo máximo, ponto + raio, modo rápido, proxies), na tela e no terminal | feita, com testes automáticos; **ainda não usada numa coleta real** |
 
 ## Ver a demonstração (dados 100% fictícios)
