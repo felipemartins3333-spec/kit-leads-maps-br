@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        args: ["install --user --accept-license", "install --user --quiet --accept-license", "install --quiet --accept-license"]
+        args: ["install --user --quiet --accept-license"]
     runs-on: windows-2025
     timeout-minutes: 40
     defaults: {run: {shell: pwsh}}
@@ -30,7 +30,7 @@ jobs:
           Stop-Service docker -Force -ErrorAction SilentlyContinue
           sc.exe delete docker
           Get-Command docker*, com.docker* -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item $_.Source -Force -ErrorAction SilentlyContinue }
-          (Get-CimInstance Win32_OperatingSystem).Caption
+          (Get-CimInstance Win32_OperatingSystem).Caption; py --version
           py scripts\kit.py verificar; "verificar saiu com $LASTEXITCODE"
           exit 0
       - name: WSL (passos 1 e 2)

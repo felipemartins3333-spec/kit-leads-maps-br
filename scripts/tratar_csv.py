@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-csv.field_size_limit(sys.maxsize)
+csv.field_size_limit(2**31 - 1)  # teto do Windows: sys.maxsize derruba o kit lá
 
 # DDDs existentes no Brasil (plano de numeração). Fonte: lista pública de códigos de área.
 DDDS_VALIDOS = {

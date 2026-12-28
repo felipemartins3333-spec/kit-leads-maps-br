@@ -80,7 +80,7 @@ administrador.
 4. Instalar no modo "por usuário", que **não precisa de administrador** (PowerShell, na pasta do arquivo):
 
 ```powershell
-Start-Process 'Docker Desktop Installer.exe' -Wait -ArgumentList 'install', '--user', '--accept-license'
+Start-Process 'Docker Desktop Installer.exe' -Wait -ArgumentList 'install', '--user', '--quiet', '--accept-license'
 ```
 
 5. Abrir o **Docker Desktop** pelo menu Iniciar e esperar terminar de iniciar.

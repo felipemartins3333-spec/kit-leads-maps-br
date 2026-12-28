@@ -19,6 +19,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.13"]
+        include:
+          # O "py" do Windows usa o Python mais novo instalado; em 28/12 o kit caía só nele.
+          - {os: windows-latest, python: "3.12"}
+          - {os: windows-latest, python: "3.14"}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +32,10 @@ jobs:
       - name: Testes
         run: python -I -m unittest discover -s tests -v
       - name: kit.py verificar (só mostra; pode faltar Docker no servidor)
-        run: python -I scripts/kit.py verificar || echo "verificar terminou com pendências (esperado se não houver Docker)"
+        run: |
+          python -I scripts/kit.py verificar > verificar.txt 2>&1 || echo "verificar terminou com pendências (esperado se não houver Docker)"
+          cat verificar.txt
+          ! grep -q Traceback verificar.txt
         shell: bash
       - name: kit.py testar --mostrar-comando
         run: python -I scripts/kit.py testar --mostrar-comando
