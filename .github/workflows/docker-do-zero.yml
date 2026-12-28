@@ -1,0 +1,144 @@
+name: docker do zero
+
+# Prova a instalação do Docker do zero, pelos comandos do docs/instalacao.md (B1), em Windows, Mac e
+# Ubuntu, e depois o caminho inteiro do kit com uma coleta pequena de verdade. Logs públicos: só números.
+# Windows: Windows Server do GitHub (não é o Windows 11 de casa). Mac: chip Intel (o Mac com chip Apple
+# do GitHub não permite a virtualização que o Docker precisa).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/docker-do-zero.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults: {run: {shell: pwsh}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: deixar a máquina sem Docker
+        run: |
+          Stop-Service docker -Force -ErrorAction SilentlyContinue
+          sc.exe delete docker
+          Get-Command docker*, com.docker* -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item $_.Source -Force -ErrorAction SilentlyContinue }
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          py scripts\kit.py verificar; "verificar saiu com $LASTEXITCODE"
+          exit 0
+      - name: WSL (passos 1 e 2)
+        run: |
+          $env:WSL_UTF8 = 1
+          wsl --version; if ($LASTEXITCODE) { wsl --install --no-distribution; wsl --update; wsl --version }
+          exit 0
+      - name: instalar o Docker Desktop (passos 3 e 4)
+        run: |
+          curl.exe -fsSL -o "Docker Desktop Installer.exe" "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe"
+          $p = Start-Process '.\Docker Desktop Installer.exe' -Wait -PassThru -ArgumentList 'install', '--user', '--accept-license'
+          "instalador saiu com $($p.ExitCode)"
+          Remove-Item '.\Docker Desktop Installer.exe'
+          exit $p.ExitCode
+      - name: abrir o Docker Desktop e esperar (passo 5)
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe", "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe" | Where-Object { Test-Path $_ } | Select-Object -First 1
+          "app: $exe"
+          # terminal novo: PATH como ficou gravado pelo instalador
+          $novo = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          $env:Path = $novo + ';' + $env:Path
+          Start-Process $exe
+          $ok = $false
+          foreach ($i in 1..48) { Start-Sleep 10; $o = docker info --format '{{.OSType}} {{.OperatingSystem}}' 2>&1; if ($LASTEXITCODE -eq 0 -and "$o" -match 'linux') { $ok = $true; break } }
+          "docker: $o (tentativa $i)"
+          (Get-Command docker -ErrorAction SilentlyContinue).Source | Split-Path | Out-File $env:GITHUB_PATH -Append
+          if (-not $ok) { Get-ChildItem "$env:LOCALAPPDATA\Docker\log\host" -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.Name)"; Get-Content $_ -Tail 15 }; exit 1 }
+      - name: kit - verificar, preparar, testar, buscar
+        run: |
+          py scripts\kit.py verificar; if ($LASTEXITCODE) { exit 1 }
+          py scripts\kit.py preparar; if ($LASTEXITCODE) { exit 1 }
+          py scripts\kit.py testar; if ($LASTEXITCODE) { exit 1 }
+          py scripts\kit.py buscar --segmentos "clínicas odontológicas" --cidades "Salvador BA" --quantidade 10 --pasta resultados\busca-ci > saida.txt; if ($LASTEXITCODE) { Get-Content saida.txt -Tail 30; exit 1 }
+          $l = Import-Csv resultados\busca-ci\leads-excel.csv -Delimiter ';'
+          "linhas: $($l.Count) | com telefone: $(($l | Where-Object telefone).Count)"
+          $l | Group-Object prioridade | ForEach-Object { "$($_.Name): $($_.Count)" }
+          if (-not $l) { exit 1 }
+      - name: tela no navegador
+        run: |
+          Start-Process py -ArgumentList 'scripts\kit.py','abrir','--sem-navegador','--sem-chave','--porta','8765'
+          Start-Sleep 10
+          "tela: HTTP $((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).StatusCode)"
+      - name: Claude Code pelo comando oficial
+        if: always()
+        run: |
+          irm https://claude.ai/install.ps1 | iex
+          & "$env:USERPROFILE\.local\bin\claude.exe" --version
+
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: máquina e verificador sem Docker
+        run: |
+          sw_vers; uname -m; sysctl kern.hv_support; which docker || echo "sem docker"
+          python3 scripts/kit.py verificar || true
+      - name: instalar o Docker Desktop (passos 2 e 3)
+        run: |
+          curl -fsSLo Docker.dmg https://desktop.docker.com/mac/main/amd64/Docker.dmg
+          sudo hdiutil attach Docker.dmg | tail -1
+          sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license
+          sudo hdiutil detach /Volumes/Docker; rm Docker.dmg
+      - name: abrir o Docker e esperar (passo 4)
+        run: |
+          open -a Docker
+          for i in $(seq 60); do sleep 10; o=$(docker info --format '{{.OSType}} {{.OperatingSystem}}' 2>&1) && break; done
+          echo "docker: $o (tentativa $i)"
+          docker info >/dev/null 2>&1 || { screencapture -x tela.png; for f in ~/Library/Containers/com.docker.docker/Data/log/host/*.log; do echo "== $f"; tail -12 "$f"; done; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: mac-tela, path: tela.png, if-no-files-found: ignore}
+      - name: kit - verificar, preparar, testar, buscar, tela
+        run: &kit |
+          python3 scripts/kit.py verificar && python3 scripts/kit.py preparar && python3 scripts/kit.py testar
+          python3 scripts/kit.py buscar --segmentos "clínicas odontológicas" --cidades "Salvador BA" --quantidade 10 --pasta resultados/busca-ci > saida.txt || { tail -30 saida.txt; exit 1; }
+          python3 - <<'PY'
+          import csv, collections
+          l = list(csv.DictReader(open("resultados/busca-ci/leads-excel.csv", encoding="utf-8-sig"), delimiter=";"))
+          print("linhas:", len(l), "| com telefone:", sum(1 for x in l if x["telefone"]), dict(collections.Counter(x["prioridade"] for x in l)))
+          assert l, "lista vazia"
+          PY
+          python3 scripts/kit.py abrir --sem-navegador --sem-chave --porta 8765 > tela.txt 2>&1 &
+          sleep 8; curl -fsS -o /dev/null -w "tela: HTTP %{http_code}\n" http://127.0.0.1:8765/
+      - name: Claude Code pelo comando oficial
+        if: always()
+        run: curl -fsSL https://claude.ai/install.sh | bash && ~/.local/bin/claude --version
+
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: deixar a máquina sem Docker
+        run: |
+          sudo systemctl stop docker docker.socket containerd || true
+          sudo apt-get purge -y -qq $(dpkg -l | awk '/^ii/ && $2 ~ /docker|containerd|moby|runc/ {print $2}') > /dev/null
+          sudo rm -rf /var/lib/docker /etc/apt/sources.list.d/docker* /etc/apt/keyrings/docker*
+          hash -r; which docker || echo "sem docker"
+          python3 scripts/kit.py verificar || true
+      - name: página oficial Install Docker Engine on Ubuntu
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ca-certificates curl > /dev/null
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+          sudo chmod a+r /etc/apt/keyrings/docker.asc
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin > /dev/null
+          sudo usermod -aG docker "$USER"; docker --version
+      - name: kit com o grupo docker valendo (como depois de sair e entrar)
+        run: |
+          cat > /tmp/kit.sh <<'SH'
+          set -e
+          python3 scripts/kit.py verificar && python3 scripts/kit.py preparar && python3 scripts/kit.py testar
+          SH
+          sg docker -c "bash /tmp/kit.sh"
