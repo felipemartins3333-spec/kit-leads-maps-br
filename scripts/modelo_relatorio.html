@@ -213,6 +213,7 @@ tbody tr.ativo{border-color:var(--marca)!important;box-shadow:0 0 0 2px var(--ma
       <label class="campo"><span class="rotulo">Ordenar por</span>
         <select id="ordem">
           <option value="nome">Nome (A a Z)</option>
+          <option value="prioridade">Prioridade (alta primeiro)</option>
           <option value="nota">Melhor nota</option>
           <option value="avaliacoes">Mais avaliações</option>
           <option value="zap">Com WhatsApp primeiro</option>
@@ -349,6 +350,7 @@ tbody tr.ativo{border-color:var(--marca)!important;box-shadow:0 0 0 2px var(--ma
   }
   function comparar(a, b) {
     var o = estado.ordem;
+    if (o === "prioridade") return (a.prioridade || "9").localeCompare(b.prioridade || "9") || a.nome.localeCompare(b.nome, "pt-BR");
     if (o === "nota") return (b._nota - a._nota) || (b._aval - a._aval) || a.nome.localeCompare(b.nome, "pt-BR");
     if (o === "avaliacoes") return (b._aval - a._aval) || a.nome.localeCompare(b.nome, "pt-BR");
     if (o === "zap") return (temZap(b) - temZap(a)) || a.nome.localeCompare(b.nome, "pt-BR");
@@ -386,7 +388,8 @@ tbody tr.ativo{border-color:var(--marca)!important;box-shadow:0 0 0 2px var(--ma
     bloco.appendChild(el("span", "avatar " + corAvatar(l.nome), iniciais(l.nome)));
     var textos = el("div");
     textos.appendChild(el("span", "nome", l.nome));
-    if (l.categoria) textos.appendChild(el("span", "cat", l.categoria));
+    var sub = [l.prioridade ? "Prioridade " + l.prioridade.slice(4) : "", l.categoria].filter(Boolean).join(" · ");
+    if (sub) textos.appendChild(el("span", "cat", sub));
     bloco.appendChild(textos);
     tdNome.appendChild(bloco);
     tr.appendChild(tdNome);

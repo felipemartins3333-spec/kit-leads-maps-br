@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Use o app Claude Desktop instalado no seu computador, na aba Code. O Claude Code no navegador não serve: ele roda na nuvem.">
+<defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17120f"/><stop offset="1" stop-color="#0b0a09"/></linearGradient></defs>
+<rect width="1200" height="300" rx="24" fill="url(#f)"/><rect x="1" y="1" width="1198" height="298" rx="23" fill="none" stroke="#3a2f27" stroke-width="2"/>
+<rect x="56" y="56" width="6" height="188" rx="3" fill="#f28c3b"/>
+<g font-family="'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,sans-serif">
+<text x="92" y="84" fill="#f28c3b" font-size="22" font-weight="700" letter-spacing="3">ANTES DE COLAR O PROMPT</text>
+<text x="92" y="144" fill="#f4efe9" font-size="44" font-weight="800">Use o app Claude Desktop, aba Code</text>
+<g font-size="24" font-weight="600">
+<rect x="92" y="180" width="480" height="64" rx="12" fill="#f28c3b"/><text x="116" y="221" fill="#1b0f05">✓  App instalado no seu computador</text>
+<rect x="592" y="180" width="540" height="64" rx="12" fill="none" stroke="#5a4d43" stroke-width="2"/><text x="616" y="221" fill="#b8aea4">✕  Claude no navegador (roda na nuvem)</text>
+</g></g></svg>

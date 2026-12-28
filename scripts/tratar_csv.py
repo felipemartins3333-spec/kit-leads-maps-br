@@ -195,10 +195,10 @@ def numero_ou_vazio(v, inteiro=False):
 
 # ----------------------------------------------------------------- tratamento
 
-COLUNAS_PADRAO = ["nome", "categoria", "endereco", "telefone", "tipo_telefone", "telefone_e164",
+COLUNAS_PADRAO = ["prioridade", "nome", "categoria", "endereco", "telefone", "tipo_telefone", "telefone_e164",
                   "whatsapp", "site", "email", "emails", "instagram", "facebook", "linkedin",
                   "nota", "avaliacoes", "status", "latitude", "longitude", "link_maps", "place_id", "fonte"]
-COLUNAS_EXCEL = ["nome", "categoria", "endereco", "telefone", "tipo_telefone", "whatsapp",
+COLUNAS_EXCEL = ["prioridade", "nome", "categoria", "endereco", "telefone", "tipo_telefone", "whatsapp",
                  "site", "email", "emails", "instagram", "facebook", "linkedin", "nota", "avaliacoes",
                  "status", "link_maps", "fonte"]
 
@@ -269,6 +269,8 @@ def tratar(linhas, ddd_padrao=None):
             "place_id": place_id,
             "fonte": fonte,
         })
+    for linha in saida:
+        linha["prioridade"] = prioridade(linha)
     est["finais"] = len(saida)
     return saida, est
 
@@ -280,6 +282,16 @@ import unicodedata
 
 def _sem_acento(s):
     return "".join(c for c in unicodedata.normalize("NFD", (s or "").lower()) if unicodedata.category(c) != "Mn").strip()
+
+
+def prioridade(linha):
+    """Ordem de prospecção pelo contato que a empresa mostra (não mede interesse nem porte):
+    1 alta = WhatsApp e site; 2 média = telefone ou e-mail; 3 baixa = sem telefone e sem e-mail."""
+    if linha.get("whatsapp") and linha.get("site"):
+        return "1 - alta"
+    if linha.get("telefone") or linha.get("email"):
+        return "2 - média"
+    return "3 - baixa"
 
 
 def pontos_de_contato(linha):
@@ -307,9 +319,9 @@ def _numero(v):
 
 
 def selecionar_melhores(linhas, quantidade):
-    """As N empresas com contato mais completo; empate: mais avaliações, depois maior nota."""
-    ordenadas = sorted(linhas, key=lambda l: (pontos_de_contato(l), _numero(l.get("avaliacoes")),
-                                              _numero(l.get("nota"))), reverse=True)
+    """As N primeiras por prioridade e contato mais completo; empate: mais avaliações, depois maior nota."""
+    ordenadas = sorted(linhas, key=lambda l: (prioridade(l), -pontos_de_contato(l),
+                                              -_numero(l.get("avaliacoes")), -_numero(l.get("nota"))))
     return ordenadas[:quantidade] if quantidade else ordenadas
 
 

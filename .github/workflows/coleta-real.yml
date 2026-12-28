@@ -1,0 +1,65 @@
+name: coleta real
+
+# Teste de ponta a ponta numa máquina limpa: verificar, preparar, testar, buscar e a tela.
+# Faz uma coleta PEQUENA de verdade no Google Maps (regras do kit: 3 consultas, -depth 1).
+# Os logs são públicos: só números são impressos, nunca as listas.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/coleta-real.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  coleta:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker no Mac (o GitHub não traz; usa colima no lugar do Docker Desktop)
+        if: runner.os == 'macOS'
+        run: brew install colima docker && colima start --cpu 3 --memory 8 --mount "$GITHUB_WORKSPACE:w" --mount "/tmp:w"
+      - name: verificar
+        run: python3 scripts/kit.py verificar
+      - name: preparar
+        run: python3 scripts/kit.py preparar
+      - name: testar (coleta real pequena)
+        run: python3 scripts/kit.py testar
+      - name: buscar (1 consulta, com quantidade)
+        run: |
+          python3 scripts/kit.py buscar --segmentos "clínicas odontológicas" --cidades "Salvador BA" --quantidade 10 --pasta resultados/busca-ci > saida.txt || { cat saida.txt; exit 1; }
+          grep -E "Coletadas|Na lista|Empresas na lista|Telefone:|Com site|nenhum|falta|erro" saida.txt || true
+          python3 - <<'PY'
+          import csv, collections
+          l = list(csv.DictReader(open("resultados/busca-ci/leads-excel.csv", encoding="utf-8-sig"), delimiter=";"))
+          print("linhas:", len(l), "| colunas:", len(l[0]) if l else 0)
+          print("prioridade:", dict(collections.Counter(x["prioridade"] for x in l)))
+          for c in ("telefone", "whatsapp", "site", "nota"):
+              print(c, sum(1 for x in l if x[c]))
+          assert l, "lista vazia"
+          PY
+          test -s resultados/busca-ci/relatorio.html && echo "relatorio.html ok"
+      - name: tela no navegador (responde em 127.0.0.1)
+        run: |
+          python3 scripts/kit.py abrir --sem-navegador --sem-chave --porta 8765 > tela.txt 2>&1 &
+          sleep 8
+          curl -fsS -o /dev/null -w "tela: HTTP %{http_code}\n" http://127.0.0.1:8765/
+
+  claude-desktop-linux:
+    name: instalar o app Claude Desktop no Ubuntu (sem login)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: comandos oficiais (code.claude.com/docs/en/desktop-linux)
+        run: |
+          sudo curl -fsSLo /usr/share/keyrings/claude-desktop-archive-keyring.asc https://downloads.claude.ai/claude-desktop/key.asc
+          echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-desktop.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq claude-desktop > /dev/null
+          dpkg -s claude-desktop | grep -E "^(Status|Version)"
