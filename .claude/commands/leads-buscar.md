@@ -20,6 +20,8 @@ o objetivo é uma lista **útil para prospecção**, não a maior lista possíve
      Veja a tabela em `docs/instalacao.md`.
    Se o pedido estiver vazio, pergunte: "Qual segmento, em qual cidade, e mais ou menos quantas empresas?".
 
+   - **quem não entra** (anti-ICP), se a pessoa disser: use `--excluir-categorias` no passo 7.
+
 2. **Montar a estratégia da busca.** O Google Maps mostra um número limitado de empresas por busca.
    - **Cidade pequena ou pedido pequeno** (até umas 20 empresas): uma consulta para a cidade basta.
    - **Cidade grande ou quantidade maior:** faça a cidade inteira **mais 3 a 5 bairros** onde esse segmento
@@ -56,7 +58,9 @@ o objetivo é uma lista **útil para prospecção**, não a maior lista possíve
    (use exatamente o caminho da pasta e os nomes de categoria que o kit imprimiu). Na dúvida sobre uma
    categoria, mantenha e pergunte.
 
-8. **Entregar** com os números que o kit imprimiu (não estime):
+8. **Entregar** com os números que o kit imprimiu (não estime). A lista já vem ordenada pela coluna
+   `prioridade` (1 alta = WhatsApp e site; 2 média = telefone ou e-mail; 3 baixa = sem contato direto);
+   explique isso em uma frase (mede o contato disponível, não o interesse da empresa):
    - quantas empresas na lista e quantas com WhatsApp (celular), fixo, site e e-mail; quantas duplicadas e
      quantas fora do segmento foram removidas;
    - se pediu N e vieram menos, diga com clareza e sugira mais bairros;

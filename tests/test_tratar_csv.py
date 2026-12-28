@@ -194,5 +194,13 @@ class TesteEscolherEFiltrar(unittest.TestCase):
         self.assertEqual(len(t.contar_categorias(self.linhas())), 4)
 
 
+class TestPrioridade(unittest.TestCase):
+    def test_tres_niveis_e_ordem(self):
+        linhas = [{"nome": "c"}, {"nome": "b", "telefone": "x", "site": "s", "email": "e", "nota": "5"},
+                  {"nome": "a", "whatsapp": "w", "telefone": "x", "site": "s"}]
+        self.assertEqual([t.prioridade(l)[0] for l in linhas], ["3", "2", "1"])
+        self.assertEqual([l["nome"] for l in t.selecionar_melhores(linhas, None)], ["a", "b", "c"])
+
+
 if __name__ == "__main__":
     unittest.main()

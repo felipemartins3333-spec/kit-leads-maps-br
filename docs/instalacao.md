@@ -133,6 +133,13 @@ Escolha um (documentação oficial: code.claude.com/docs/en/setup):
 
 ### B3. Colar o prompt
 
+![Antes de colar o prompt: use o app Claude Desktop, na aba Code, e não o Claude no navegador.](aviso-claude-desktop.svg)
+
+> [!IMPORTANT]
+> **Cole o prompt no app [Claude Desktop](https://claude.com/download), aba Code, com "Local" selecionado**
+> e uma pasta do seu computador. Precisa de plano pago do Claude. O Claude aberto no navegador
+> (claude.ai/code) roda na nuvem: ele não instala nada no seu computador.
+
 Abra o Claude e cole o [prompt de instalação](#prompt-de-instalação-para-colar-no-claude). Ele
 baixa o kit, confere a máquina, instala o que faltar (pedindo confirmação para mudanças no
 sistema) e roda o teste pequeno.
@@ -181,10 +188,13 @@ Deixe o kit funcionando neste computador, do começo ao fim:
    Use só os comandos que estão lá e nas documentações oficiais citadas. Não invente nenhum.
 2. Rode o verificador do kit ("python3 scripts/kit.py verificar"; no Windows,
    "py scripts\kit.py verificar") e me diga, em uma frase, o que já existe e o que falta.
-3. Resolva sozinho o que for seguro e ficar dentro da pasta do kit. O que mexer no sistema
-   (instalar Docker, Python ou Git, usar sudo ou administrador): junte tudo, me mostre a lista
-   e peça UMA confirmação. Se faltar o Docker, instale pelos comandos oficiais do
-   docs/instalacao.md; antes, me mostre o resumo da licença do Docker Desktop e espere meu "sim".
+3. Resolva sozinho tudo o que ficar dentro da pasta do kit, sem me pedir confirmação.
+   Se faltar o Docker (ou o Python), me dê o link oficial e diga o clique exato (no Windows e
+   no Mac, rodar o instalador do Docker Desktop e abrir o Docker uma vez; no Linux, o Docker
+   Engine, pelos passos do docs/instalacao.md); quando eu avisar, siga sozinho.
+   Só instale por mim se eu pedir; nesse caso, mostre antes o resumo da licença do Docker Desktop.
+   Se esta conversa estiver rodando na nuvem ou num contêiner, e não no meu computador, pare e
+   diga: "abra o app Claude Desktop no seu computador". (Windows e Mac não terem systemd é normal.)
 4. Prepare o motor ("kit.py preparar") e rode o teste pequeno ("kit.py testar", no máximo
    3 consultas).
 5. Confirme que funcionou pelo relatório do teste (resultados/relatorio-teste.txt), não só
@@ -199,6 +209,8 @@ Quando terminar, me diga:
   Fora do Desktop, rode "kit.py abrir" e me mostre o link;
 - onde abrir o resultado de uma busca: o relatório HTML (duplo clique) e a planilha para Excel;
 - os números do teste, sem nomes, telefones, e-mails ou sites de empresas.
+
+Para eu pedir buscas depois, me diga para abrir a conversa nova na pasta do kit.
 
 Se algo der errado, explique em português simples e pare antes de tentar alternativas
 que mexam no sistema.
@@ -258,7 +270,8 @@ Comece sem essas opções. O `testar` nunca usa nenhuma delas.
 
 O resultado fica em `resultados/busca-AAAAMMDD-HHMMSS/`:
 - `relatorio.html`: abra com duplo clique (lista + **mapa**, busca, filtros e botão de WhatsApp; sem internet, a lista funciona e o mapa fica indisponível);
-- `leads-excel.csv`: abre direto no Excel em português;
+- `leads-excel.csv`: abre direto no Excel em português, ordenado pela coluna **prioridade**
+  (1 alta = WhatsApp e site; 2 média = telefone ou e-mail; 3 baixa = sem telefone e sem e-mail);
 - `leads-tratados.csv`: o mesmo conteúdo em formato padrão, para importar em CRM.
 
 E o **painel** `resultados/painel.html` reúne todas as suas buscas, cada uma num cartão com os números
