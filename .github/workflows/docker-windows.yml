@@ -1,0 +1,84 @@
+name: docker do zero no Windows
+
+# Prova a instalação do Docker do zero, pelos comandos do docs/instalacao.md (B1), em Windows, Mac e
+# Ubuntu, e depois o caminho inteiro do kit com uma coleta pequena de verdade. Logs públicos: só números.
+# Windows: Windows Server do GitHub (não é o Windows 11 de casa). Mac: chip Intel (o Mac com chip Apple
+# do GitHub não permite a virtualização que o Docker precisa).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/docker-windows.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: instalador (${{ matrix.args }})
+    strategy:
+      fail-fast: false
+      matrix:
+        args: ["install --user --quiet --accept-license"]
+    runs-on: windows-2025
+    timeout-minutes: 40
+    defaults: {run: {shell: pwsh}}
+    steps:
+      - uses: actions/checkout@v4
+      - name: deixar a máquina sem Docker
+        run: |
+          Stop-Service docker -Force -ErrorAction SilentlyContinue
+          sc.exe delete docker
+          Get-Command docker*, com.docker* -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item $_.Source -Force -ErrorAction SilentlyContinue }
+          (Get-CimInstance Win32_OperatingSystem).Caption; py --version
+          py scripts\kit.py verificar; "verificar saiu com $LASTEXITCODE"
+          exit 0
+      - name: WSL (passos 1 e 2)
+        run: |
+          $env:WSL_UTF8 = 1
+          wsl --version; if ($LASTEXITCODE) { wsl --install --no-distribution; wsl --update; wsl --version }
+          exit 0
+      - name: instalar o Docker Desktop (passos 3 e 4)
+        run: |
+          curl.exe -fsSL -o "Docker Desktop Installer.exe" "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe"
+          $p = Start-Process '.\Docker Desktop Installer.exe' -PassThru -ArgumentList '${{ matrix.args }}'
+          $t = Get-Date
+          while (-not $p.HasExited -and ((Get-Date) - $t).TotalMinutes -lt 7) { Start-Sleep 5 }
+          "terminou: $($p.HasExited) | código: $($p.ExitCode) | $([int]((Get-Date) - $t).TotalSeconds) s"
+          Get-ChildItem "$env:LOCALAPPDATA\Docker\install-log*.txt", "$env:ProgramData\DockerDesktop\install-log*.txt" -ErrorAction SilentlyContinue | ForEach-Object { "== log $($_.FullName)"; Get-Content $_ -Tail 12 }
+          if (-not $p.HasExited) { Get-Process | Where-Object MainWindowTitle | ForEach-Object { "janela: $($_.ProcessName) | $($_.MainWindowTitle)" }; Stop-Process $p -Force }
+          exit 0
+      - name: abrir o Docker Desktop e esperar (passo 5)
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe", "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe" | Where-Object { Test-Path $_ } | Select-Object -First 1
+          "app: $exe"
+          # terminal novo: PATH como ficou gravado pelo instalador
+          $novo = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          $env:Path = $novo + ';' + $env:Path
+          Start-Process $exe
+          $ok = $false
+          foreach ($i in 1..48) { Start-Sleep 10; $o = docker info --format '{{.OSType}} {{.OperatingSystem}}' 2>&1; if ($LASTEXITCODE -eq 0 -and "$o" -match 'linux') { $ok = $true; break } }
+          "docker: $o (tentativa $i)"
+          (Get-Command docker -ErrorAction SilentlyContinue).Source | Split-Path | Out-File $env:GITHUB_PATH -Append
+          if (-not $ok) { Get-ChildItem "$env:LOCALAPPDATA\Docker\log\host" -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.Name)"; Get-Content $_ -Tail 15 }; exit 1 }
+      - name: kit - verificar, preparar, testar, buscar
+        run: |
+          py scripts\kit.py verificar; if ($LASTEXITCODE) { exit 1 }
+          py scripts\kit.py preparar; if ($LASTEXITCODE) { exit 1 }
+          py scripts\kit.py testar; if ($LASTEXITCODE) { exit 1 }
+          py scripts\kit.py buscar --segmentos "clínicas odontológicas" --cidades "Salvador BA" --quantidade 10 --pasta resultados\busca-ci > saida.txt; if ($LASTEXITCODE) { Get-Content saida.txt -Tail 30; exit 1 }
+          $l = Import-Csv resultados\busca-ci\leads-excel.csv -Delimiter ';'
+          "linhas: $($l.Count) | com telefone: $(($l | Where-Object telefone).Count)"
+          $l | Group-Object prioridade | ForEach-Object { "$($_.Name): $($_.Count)" }
+          if (-not $l) { exit 1 }
+      - name: tela no navegador
+        run: |
+          Start-Process py -ArgumentList 'scripts\kit.py','abrir','--sem-navegador','--sem-chave','--porta','8765'
+          Start-Sleep 10
+          "tela: HTTP $((Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).StatusCode)"
+      - name: Claude Code pelo comando oficial
+        if: always()
+        run: |
+          irm https://claude.ai/install.ps1 | iex
+          & "$env:USERPROFILE\.local\bin\claude.exe" --version
+

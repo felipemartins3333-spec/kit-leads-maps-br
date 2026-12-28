@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import visual  # noqa: E402
 
-csv.field_size_limit(sys.maxsize)
+csv.field_size_limit(2**31 - 1)  # teto do Windows: sys.maxsize derruba o kit lá
 
 CAMPOS = ["prioridade", "nome", "categoria", "endereco", "telefone", "tipo_telefone", "whatsapp", "site",
           "email", "emails", "instagram", "facebook", "linkedin", "nota", "avaliacoes", "status", "link_maps", "fonte", "latitude", "longitude"]

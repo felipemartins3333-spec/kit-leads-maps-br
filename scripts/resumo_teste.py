@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 # Campos do CSV do motor podem ser enormes (avaliações em JSON).
-csv.field_size_limit(sys.maxsize)
+csv.field_size_limit(2**31 - 1)  # teto do Windows: sys.maxsize derruba o kit lá
 
 VAZIOS = {"", "[]", "null", "none", "nan", "{}", "0", "0.0"}
 

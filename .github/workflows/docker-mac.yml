@@ -1,0 +1,59 @@
+name: docker do zero no Mac
+
+# Prova a instalação do Docker do zero, pelos comandos do docs/instalacao.md (B1), em Windows, Mac e
+# Ubuntu, e depois o caminho inteiro do kit com uma coleta pequena de verdade. Logs públicos: só números.
+# Windows: Windows Server do GitHub (não é o Windows 11 de casa). Mac: chip Intel (o Mac com chip Apple
+# do GitHub não permite a virtualização que o Docker precisa).
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/docker-mac.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix: {os: [macos-15-intel, macos-26-intel]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: máquina e verificador sem Docker
+        run: |
+          sw_vers; uname -m; sysctl kern.hv_support; which docker || echo "sem docker"
+          python3 scripts/kit.py verificar || true
+      - name: instalar o Docker Desktop (passos 2 e 3)
+        run: |
+          curl -fsSLo Docker.dmg https://desktop.docker.com/mac/main/amd64/Docker.dmg
+          sudo hdiutil attach Docker.dmg | tail -1
+          sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license --user="$USER"
+          sudo hdiutil detach /Volumes/Docker; rm Docker.dmg
+      - name: abrir o Docker e esperar (passo 4)
+        run: |
+          ls -d /Applications/Docker.app; open /Applications/Docker.app
+          for i in $(seq 60); do sleep 10; o=$(docker info --format '{{.OSType}} {{.OperatingSystem}}' 2>&1) && break; done
+          echo "docker: $o (tentativa $i)"
+          docker info >/dev/null 2>&1 || { screencapture -x tela.png; for f in ~/Library/Containers/com.docker.docker/Data/log/host/*.log; do echo "== $f"; tail -12 "$f"; done; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: "tela-${{ matrix.os }}", path: tela.png, if-no-files-found: ignore}
+      - name: kit - verificar, preparar, testar, buscar, tela
+        run: |
+          set -e
+          python3 scripts/kit.py verificar && python3 scripts/kit.py preparar && python3 scripts/kit.py testar
+          python3 scripts/kit.py buscar --segmentos "clínicas odontológicas" --cidades "Salvador BA" --quantidade 10 --pasta resultados/busca-ci > saida.txt || { tail -30 saida.txt; exit 1; }
+          python3 - <<'PY'
+          import csv, collections
+          l = list(csv.DictReader(open("resultados/busca-ci/leads-excel.csv", encoding="utf-8-sig"), delimiter=";"))
+          print("linhas:", len(l), "| com telefone:", sum(1 for x in l if x["telefone"]), dict(collections.Counter(x["prioridade"] for x in l)))
+          assert l, "lista vazia"
+          PY
+          python3 scripts/kit.py abrir --sem-navegador --sem-chave --porta 8765 > tela.txt 2>&1 &
+          sleep 8; curl -fsS -o /dev/null -w "tela: HTTP %{http_code}\n" http://127.0.0.1:8765/
+      - name: Claude Code pelo comando oficial
+        if: always()
+        run: curl -fsSL https://claude.ai/install.sh | bash && ~/.local/bin/claude --version

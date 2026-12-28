@@ -1,0 +1,41 @@
+name: docker do zero no Ubuntu
+
+# Prova a instalação do Docker do zero, pelos comandos do docs/instalacao.md (B1), em Windows, Mac e
+# Ubuntu, e depois o caminho inteiro do kit com uma coleta pequena de verdade. Logs públicos: só números.
+# Windows: Windows Server do GitHub (não é o Windows 11 de casa). Mac: chip Intel (o Mac com chip Apple
+# do GitHub não permite a virtualização que o Docker precisa).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: deixar a máquina sem Docker
+        run: |
+          sudo systemctl stop docker docker.socket containerd || true
+          sudo apt-get purge -y -qq $(dpkg -l | awk '/^ii/ && $2 ~ /docker|containerd|moby|runc/ {print $2}') > /dev/null
+          sudo rm -rf /var/lib/docker /etc/apt/sources.list.d/docker* /etc/apt/keyrings/docker*
+          hash -r; which docker || echo "sem docker"
+          python3 scripts/kit.py verificar || true
+      - name: página oficial Install Docker Engine on Ubuntu
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ca-certificates curl > /dev/null
+          sudo install -m 0755 -d /etc/apt/keyrings
+          sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+          sudo chmod a+r /etc/apt/keyrings/docker.asc
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin > /dev/null
+          sudo usermod -aG docker "$USER"; docker --version
+      - name: kit com o grupo docker valendo (como depois de sair e entrar)
+        run: |
+          cat > /tmp/kit.sh <<'SH'
+          set -e
+          python3 scripts/kit.py verificar && python3 scripts/kit.py preparar && python3 scripts/kit.py testar
+          SH
+          sg docker -c "bash /tmp/kit.sh"
