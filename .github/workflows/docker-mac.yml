@@ -30,11 +30,11 @@ jobs:
         run: |
           curl -fsSLo Docker.dmg https://desktop.docker.com/mac/main/amd64/Docker.dmg
           sudo hdiutil attach Docker.dmg | tail -1
-          sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license
+          sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license --user="$USER"
           sudo hdiutil detach /Volumes/Docker; rm Docker.dmg
       - name: abrir o Docker e esperar (passo 4)
         run: |
-          open -a Docker
+          ls -d /Applications/Docker.app; open /Applications/Docker.app
           for i in $(seq 60); do sleep 10; o=$(docker info --format '{{.OSType}} {{.OperatingSystem}}' 2>&1) && break; done
           echo "docker: $o (tentativa $i)"
           docker info >/dev/null 2>&1 || { screencapture -x tela.png; for f in ~/Library/Containers/com.docker.docker/Data/log/host/*.log; do echo "== $f"; tail -12 "$f"; done; exit 1; }

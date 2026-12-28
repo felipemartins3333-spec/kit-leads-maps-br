@@ -96,7 +96,7 @@ Start-Process 'Docker Desktop Installer.exe' -Wait -ArgumentList 'install', '--u
 
 ```bash
 sudo hdiutil attach Docker.dmg
-sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license
+sudo /Volumes/Docker/Docker.app/Contents/MacOS/install --accept-license --user="$USER"
 sudo hdiutil detach /Volumes/Docker
 ```
 
