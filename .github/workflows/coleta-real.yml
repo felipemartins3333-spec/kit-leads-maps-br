@@ -3,6 +3,7 @@ name: coleta real
 # Teste de ponta a ponta numa máquina limpa: verificar, preparar, testar, buscar e a tela.
 # Faz uma coleta PEQUENA de verdade no Google Maps (regras do kit: 3 consultas, -depth 1).
 # Os logs são públicos: só números são impressos, nunca as listas.
+# Mac ficou de fora: a máquina Mac gratuita do GitHub não conseguiu ligar o Docker (testado em 28/12).
 on:
   workflow_dispatch:
   push:
@@ -18,14 +19,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Docker no Mac (o GitHub não traz; usa colima no lugar do Docker Desktop)
-        if: runner.os == 'macOS'
-        run: brew install colima docker && colima start --cpu 3 --memory 8 --mount "$GITHUB_WORKSPACE:w" --mount "/tmp:w"
       - name: verificar
         run: python3 scripts/kit.py verificar
       - name: preparar
