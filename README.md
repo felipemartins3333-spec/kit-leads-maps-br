@@ -94,8 +94,8 @@ segmento + cidade  ->  motor de coleta (Docker)  ->  CSV  ->  camada Brasil  -> 
 | 1 | Motor rodando e validado | **feita**: teste real em 19/11/2026 (Claude Desktop + prompt oficial, num Codespace): 60 empresas em 139 s sem e-mail; 56 em 328 s com e-mail; 100% com telefone, ~70% com site, 21% com e-mail. Detalhes em `NOTES.md` |
 | 2a | Camada Brasil que não depende de dados reais (tratamento do CSV, relatório HTML, planejador de consultas) | feita, testada só com dados fictícios |
 | 2b | Pontuação de lead, CNPJ (experimental), guardrails de LGPD | pendente: depende das taxas reais de preenchimento |
-| 3a | Instalação: `scripts/kit.py` (Windows/Mac/Linux/Codespace), Codespace pronto, prompt de instalação, comando `/leads-instalar` | feita; **não testada em Windows, Mac nem Codespace real** |
-| 3b | Comando `/leads-buscar`, skill `leads-maps-br`, testes automáticos em Linux/Windows/Mac (GitHub Actions) e formulário "Relatar problema" | feita; coleta real ainda não validada |
+| 3a | Instalação: `scripts/kit.py` (Windows/Mac/Linux/Codespace), Codespace pronto, prompt de instalação, comando `/leads-instalar` | feita; **testada do zero em 28/12/2026** no Ubuntu e no Windows Server 2025 (Docker instalado pelo guia e coleta real: 56 empresas em 90 s e 101 s). Falta provar em Mac com chip Apple e em Windows 11 de casa |
+| 3b | Comando `/leads-buscar`, skill `leads-maps-br`, testes automáticos em Linux/Windows/Mac (GitHub Actions) e formulário "Relatar problema" | feita; coleta real validada em 28/12/2026 |
 | 3c | Redes sociais (Instagram/Facebook/LinkedIn), apagar busca e opções avançadas do motor (tempo máximo, ponto + raio, modo rápido, proxies), na tela e no terminal | feita, com testes automáticos; **ainda não usada numa coleta real** |
 
 ## Ver a demonstração (dados 100% fictícios)

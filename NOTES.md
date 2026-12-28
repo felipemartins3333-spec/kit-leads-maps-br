@@ -555,3 +555,19 @@ e `testar`. Não precisou instalar nada no sistema nem pedir confirmação.
 - Verificado no Chromium sem WebGL e com WebGL: tela (alfinetes, cartão, ponto + círculo do raio) e relatório
   (alfinetes, grupos, cartão); com WebGL continua a MapLibre. 105 testes. **Não verificado:** o painel Browser
   do Claude Desktop de verdade, Firefox e Safari.
+
+## Rodada 19 (2026-12-28) — Docker do zero e coleta real nas máquinas gratuitas do GitHub
+
+- Workflows `docker-windows.yml`, `docker-mac.yml` e `docker-ubuntu.yml`: tiram o Docker, instalam pelo
+  `docs/instalacao.md` e rodam verificar, preparar, testar, buscar e a tela.
+- **Ubuntu:** 56 empresas em 90 s; com e-mail, 303 s; 100% com telefone.
+- **Windows Server 2025, Docker Desktop com WSL 2:** 56 em 101 s; com e-mail, 314 s; 98% com telefone;
+  busca de 10 e tela (HTTP 200) ok. O WSL já vinha na máquina: a instalação dele não foi provada.
+- **Defeito 1 (corrigido):** `csv.field_size_limit(sys.maxsize)` derrubava o kit no Windows com o Python do
+  comando `py`, antes de qualquer mensagem. O teste automático escondia isso com `|| echo`.
+- **Defeito 2 (corrigido):** sem `--quiet`, o instalador do Docker no Windows termina e fica com a janela
+  aberta esperando um clique; com `-Wait`, o Claude ficava parado.
+- **Codex** (codex-cli 0.180.0, com modelo gratuito de terceiros, não o da OpenAI): leu o `CLAUDE.md`, rodou
+  `verificar` e indicou o próximo passo certo. Instalação completa pelo Codex não foi testada.
+- **Sem prova:** Mac com chip Apple (a máquina do GitHub não permite a virtualização), Windows 11 de casa,
+  app Claude Desktop com login em Windows e Mac.
